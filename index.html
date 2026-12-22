@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Go - Allotment & Submission Forms</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --success: #065f46;
+      --success-bg: #d1fae5;
+      --error: #991b1b;
+      --error-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      padding: 24px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    form { display: none; }
+    form.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .ocr-hint { font-size: 11px; color: var(--muted); }
+    .preview-img {
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: none;
+      margin-top: 4px;
+    }
+    .full { grid-column: 1 / -1; }
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .submit-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .submit-btn:hover:not(:disabled) { background: var(--primary-dark); }
+    .clear-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: none;
+      font-size: 14px;
+    }
+    .status.ok { display: block; background: var(--success-bg); color: var(--success); }
+    .status.err { display: block; background: var(--error-bg); color: var(--error); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cyber Go</h1>
+    <p class="subtitle">Cyber Go</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="allotment">Allotment Form</button>
+      <button type="button" class="tab-btn" data-tab="submission">Submission Form</button>
+    </div>
+
+    <!-- ALLOTMENT FORM -->
+    <form id="allotmentForm" class="active" data-form-type="allotment">
+      <div class="grid">
+        <div class="field"><label>Form Filled By *</label><input type="text" name="formFilledBy" required /></div>
+        <div class="field"><label>Rider User ID *</label><input type="text" name="riderUserId" required /></div>
+        <div class="field"><label>Rider Name *</label><input type="text" name="riderName" required /></div>
+        <div class="field"><label>Rider Mobile Number *</label><input type="tel" name="riderMobile" required /></div>
+        <div class="field"><label>Chassis No *</label><input type="text" name="chassisNo" required /></div>
+        <div class="field"><label>Vehicle Number *</label><input type="text" name="vehicleNumber" required /></div>
+        <div class="field">
+          <label>Location *</label>
+          <select name="location" required><option value="Gurgaon_Rajiv Nagar">Gurgaon_Rajiv Nagar</option></select>
+        </div>
+        <div class="field">
+          <label>C.M Name (Sale) *</label>
+          <select name="cmName" required>
+            <option value="">Select</option>
+            <option value="Anurudha">Anurudha</option>
+            <option value="Dwivedi">Dwivedi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>TLs Name (Sale) *</label>
+          <select name="tlName" required>
+            <option value="">Select</option>
+            <option value="Rahul Mishra">Rahul Mishra</option>
+            <option value="Lal Chand">Lal Chand</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Client Name *</label>
+          <select name="clientName" required><option value="Rental">Rental</option></select>
+        </div>
+        <div class="field"><label>Battery Serial No. *</label><input type="text" name="batterySerialNo" required /></div>
+        <div class="field"><label>Vehicle Model *</label><input type="text" name="vehicleModel" required /></div>
+
+        <div class="field">
+          <label>Aadhar Card Front Image (OCR)</label>
+          <input type="file" accept="image/*" data-ocr-target="aadharNumber" data-ocr-type="aadhar" data-field="aadharCardFrontImage" />
+          <span class="ocr-hint" id="status_aadharNumber">Upload front image to auto-extract</span>
+          <img class="preview-img" data-preview="aadharCardFrontImage" alt="Aadhar Front Preview" />
+        </div>
+        <div class="field">
+          <label>Aadhar Card Back Image</label>
+          <input type="file" accept="image/*" data-field="aadharCardBackImage" />
+          <span class="ocr-hint">Upload back image (optional)</span>
+          <img class="preview-img" data-preview="aadharCardBackImage" alt="Aadhar Back Preview" />
+        </div>
+        <div class="field"><label>Aadhar Card Number (OCR)</label><input type="text" name="aadharNumber" id="aadharNumber" placeholder="Extracted / Manual" /></div>
+
+        <div class="field">
+          <label>PAN Card Image (OCR)</label>
+          <input type="file" accept="image/*" data-ocr-target="panCard" data-ocr-type="pan" data-field="panCardImage" />
+          <span class="ocr-hint" id="status_panCard">Upload image to auto-extract</span>
+          <img class="preview-img" data-preview="panCardImage" alt="PAN Preview" />
+        </div>
+        <div class="field"><label>PAN Card (OCR)</label><input type="text" name="panCard" id="panCard" placeholder="e.g. ABCDE1234F" /></div>
+
+        <div class="field"><label>Weekly Rent</label><input type="number" step="0.01" name="weeklyRent" class="calc-allotment" value="0" /></div>
+        <div class="field"><label>On Boarding Amount</label><input type="number" step="0.01" name="onboardingAmount" class="calc-allotment" value="0" /></div>
+        <div class="field"><label>Total Amount</label><input type="number" step="0.01" name="totalAmount" id="totalAmount" readonly /></div>
+
+        <div class="field">
+          <label>Payment Screenshot Image (UTR OCR)</label>
+          <input type="file" accept="image/*" data-ocr-target="utrNumberAllotment" data-ocr-type="utr" data-field="paymentScreenshotImage" />
+          <span class="ocr-hint" id="status_utrNumberAllotment">Upload screenshot to auto-extract UTR</span>
+          <img class="preview-img" data-preview="paymentScreenshotImage" alt="Payment Preview" />
+        </div>
+        <div class="field"><label>UTR Number (OCR)</label><input type="text" name="utrNumber" id="utrNumberAllotment" /></div>
+
+        <div class="field"><label>Vehicle Front Image</label><input type="file" accept="image/*" data-field="vehicleFrontImage" /><img class="preview-img" data-preview="vehicleFrontImage" alt="Front Preview" /></div>
+        <div class="field"><label>Vehicle Back Image</label><input type="file" accept="image/*" data-field="vehicleBackImage" /><img class="preview-img" data-preview="vehicleBackImage" alt="Back Preview" /></div>
+        <div class="field"><label>Vehicle Right Side Image</label><input type="file" accept="image/*" data-field="vehicleRightImage" /><img class="preview-img" data-preview="vehicleRightImage" alt="Right Preview" /></div>
+        <div class="field"><label>Vehicle Left Side Image</label><input type="file" accept="image/*" data-field="vehicleLeftImage" /><img class="preview-img" data-preview="vehicleLeftImage" alt="Left Preview" /></div>
+        <div class="field"><label>Allotment Form Image</label><input type="file" accept="image/*" data-field="allotmentFormImage" /><img class="preview-img" data-preview="allotmentFormImage" alt="Allotment Form Preview" /></div>
+
+        <div class="field full"><label>Remarks</label><textarea name="remarks"></textarea></div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="submit-btn">Submit Allotment Form</button>
+        <button type="button" class="clear-btn" data-clear="allotment">Clear Saved Draft</button>
+      </div>
+    </form>
+
+    <!-- SUBMISSION FORM -->
+    <form id="submissionForm" data-form-type="submission">
+      <div class="grid">
+        <div class="field"><label>Form Filled By *</label><input type="text" name="formFilledBy" required /></div>
+        <div class="field"><label>Rider User ID *</label><input type="text" name="riderUserId" required /></div>
+        <div class="field"><label>Rider Name *</label><input type="text" name="riderName" required /></div>
+        <div class="field"><label>Rider Mobile Number *</label><input type="tel" name="riderMobile" required /></div>
+        <div class="field"><label>Chassis No *</label><input type="text" name="chassisNo" required /></div>
+        <div class="field"><label>Vehicle Number *</label><input type="text" name="vehicleNumber" required /></div>
+        <div class="field">
+          <label>Location *</label>
+          <select name="location" required><option value="Gurgaon_Rajiv Nagar">Gurgaon_Rajiv Nagar</option></select>
+        </div>
+        <div class="field"><label>Battery Serial No. *</label><input type="text" name="batterySerialNo" required /></div>
+        <div class="field"><label>Submission Reason *</label><input type="text" name="submissionReason" required /></div>
+        <div class="field"><label>Pending Dues / Amount</label><input type="number" step="0.01" name="pendingAmount" value="0" /></div>
+        <div class="field">
+          <label>Payment Screenshot Image (UTR OCR)</label>
+          <input type="file" accept="image/*" data-ocr-target="utrNumberSubmission" data-ocr-type="utr" data-field="subPaymentScreenshot" />
+          <span class="ocr-hint" id="status_utrNumberSubmission">Upload screenshot to auto-extract UTR</span>
+          <img class="preview-img" data-preview="subPaymentScreenshot" alt="Submission Payment Preview" />
+        </div>
+        <div class="field"><label>UTR Number (OCR)</label><input type="text" name="utrNumber" id="utrNumberSubmission" /></div>
+        <div class="field"><label>Vehicle Front Image</label><input type="file" accept="image/*" data-field="subVehicleFrontImage" /><img class="preview-img" data-preview="subVehicleFrontImage" alt="Front Preview" /></div>
+        <div class="field"><label>Vehicle Back Image</label><input type="file" accept="image/*" data-field="subVehicleBackImage" /><img class="preview-img" data-preview="subVehicleBackImage" alt="Back Preview" /></div>
+        <div class="field full"><label>Remarks</label><textarea name="remarks"></textarea></div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="submit-btn">Submit Submission Form</button>
+        <button type="button" class="clear-btn" data-clear="submission">Clear Saved Draft</button>
+      </div>
+    </form>
+
+    <div id="statusBox" class="status"></div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxlG3fGoB-LoRDenCyVFnBbV6pxgb23o5iS3V6VanNlh-9nSVzhK78nVE6LdHORYDpT/exec";
+    const DB_NAME = "CyberGoDraftDB";
+    const STORE_NAME = "drafts";
+
+    const draftCache = {
+      allotment: { fields: {}, files: {} },
+      submission: { fields: {}, files: {} }
+    };
+    const saveTimers = {};
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "formType" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeDraftDB(formType, data) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({ formType, data, updatedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function readDraftDB(formType) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(formType);
+        req.onsuccess = () => resolve(req.result ? req.result.data : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearDraft(formType) {
+      draftCache[formType] = { fields: {}, files: {} };
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(formType);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const forms = {
+      allotment: document.getElementById("allotmentForm"),
+      submission: document.getElementById("submissionForm")
+    };
+
+    function switchTab(tabName) {
+      tabButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      Object.entries(forms).forEach(([key, form]) => form.classList.toggle("active", key === tabName));
+      localStorage.setItem("cybergo_active_tab", tabName);
+    }
+
+    tabButtons.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    function calcAllotmentTotal() {
+      const form = forms.allotment;
+      const weekly = parseFloat(form.querySelector('[name="weeklyRent"]').value) || 0;
+      const onboard = parseFloat(form.querySelector('[name="onboardingAmount"]').value) || 0;
+      form.querySelector('[name="totalAmount"]').value = (weekly + onboard).toFixed(2);
+    }
+
+    function collectFields(formType) {
+      const form = forms[formType];
+      const fields = {};
+      form.querySelectorAll("input:not([type='file']), select, textarea").forEach(el => {
+        if (el.name) fields[el.name] = el.value;
+      });
+      return fields;
+    }
+
+    function persistForm(formType, immediate = false) {
+      draftCache[formType].fields = collectFields(formType);
+      clearTimeout(saveTimers[formType]);
+      const run = () => writeDraftDB(formType, draftCache[formType]).catch(() => {});
+      if (immediate) return run();
+      saveTimers[formType] = setTimeout(run, 250);
+    }
+
+    async function restoreForm(formType) {
+      const draft = await readDraftDB(formType);
+      if (!draft) return;
+      draftCache[formType] = {
+        fields: draft.fields || {},
+        files: draft.files || {}
+      };
+      const form = forms[formType];
+      Object.entries(draftCache[formType].fields).forEach(([name, value]) => {
+        const el = form.querySelector(`[name="${name}"]`);
+        if (el) el.value = value;
+      });
+      Object.entries(draftCache[formType].files).forEach(([fieldName, fileObj]) => {
+        const img = form.querySelector(`img[data-preview="${fieldName}"]`);
+        if (img && fileObj?.dataUrl) {
+          img.src = fileObj.dataUrl;
+          img.style.display = "block";
+        }
+      });
+      if (formType === "allotment") calcAllotmentTotal();
+    }
+
+    function compressImage(file, maxWidth = 1280, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({ name: file.name.replace(/\.[^.]+$/, ".jpg"), type: "image/jpeg", dataUrl });
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function extractByType(text, type) {
+      const clean = (text || "").replace(/\s+/g, " ").toUpperCase();
+
+      if (type === "aadhar") {
+        const m = clean.match(/\b\d{4}\s?\d{4}\s?\d{4}\b/);
+        return m ? m[0].replace(/\s+/g, "") : "";
+      }
+
+      if (type === "pan") {
+        const direct = clean.match(/[A-Z]{5}\s?[0-9]{4}\s?[A-Z]/);
+        if (direct) return direct[0].replace(/\s+/g, "");
+
+        const tokens = clean.split(/[^A-Z0-9]+/);
+        for (const tok of tokens) {
+          if (tok.length !== 10) continue;
+          const head = tok.slice(0, 5).replace(/0/g, "O").replace(/1/g, "I").replace(/5/g, "S");
+          const mid = tok.slice(5, 9).replace(/O/g, "0").replace(/I/g, "1").replace(/S/g, "5").replace(/B/g, "8");
+          const tail = tok.slice(9).replace(/0/g, "O").replace(/1/g, "I");
+          const candidate = head + mid + tail;
+          if (/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(candidate)) return candidate;
+        }
+        return "";
+      }
+
+      if (type === "utr") {
+        const m = clean.match(/\b\d{12}\b/);
+        return m ? m[0] : "";
+      }
+      return "";
+    }
+
+    document.querySelectorAll("input[type='file']").forEach(input => {
+      input.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const form = e.target.closest("form");
+        const formType = form.dataset.formType;
+        const fieldName = e.target.dataset.field;
+
+        const compressed = await compressImage(file);
+        draftCache[formType].files[fieldName] = compressed;
+        persistForm(formType, true);
+
+        const img = form.querySelector(`img[data-preview="${fieldName}"]`);
+        if (img) {
+          img.src = compressed.dataUrl;
+          img.style.display = "block";
+        }
+
+        const targetId = e.target.dataset.ocrTarget;
+        const ocrType = e.target.dataset.ocrType;
+        if (targetId && ocrType) {
+          const statusEl = document.getElementById("status_" + targetId);
+          if (statusEl) statusEl.textContent = "Scanning image...";
+          try {
+            const ocrImage = ocrType === "pan"
+              ? await compressImage(file, 2000, 0.92)
+              : compressed;
+            const opts = ocrType === "pan"
+              ? { tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 " }
+              : {};
+            const res = await Tesseract.recognize(ocrImage.dataUrl, "eng", opts);
+            const extracted = extractByType(res.data.text || "", ocrType);
+            const targetInput = document.getElementById(targetId);
+            if (extracted && targetInput) {
+              targetInput.value = extracted;
+              persistForm(formType, true);
+              if (statusEl) statusEl.textContent = "Extracted: " + extracted;
+            } else if (statusEl) {
+              statusEl.textContent = "Could not auto-detect, enter manually";
+            }
+          } catch {
+            if (statusEl) statusEl.textContent = "OCR failed, enter manually";
+          }
+        }
+      });
+    });
+
+    Object.entries(forms).forEach(([formType, form]) => {
+      form.addEventListener("input", () => {
+        if (formType === "allotment") calcAllotmentTotal();
+        persistForm(formType);
+      });
+      form.addEventListener("change", () => {
+        if (formType === "allotment") calcAllotmentTotal();
+        persistForm(formType);
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector(".submit-btn");
+        const statusBox = document.getElementById("statusBox");
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+        statusBox.className = "status ok";
+        statusBox.textContent = "Uploading compressed data to Google Sheets & Drive...";
+        statusBox.style.display = "block";
+
+        const payload = {
+          formType,
+          submittedAt: new Date().toISOString(),
+          fields: collectFields(formType),
+          files: draftCache[formType].files || {}
+        };
+
+        try {
+          await fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify(payload)
+          });
+
+          statusBox.textContent = "Submitted to Google Sheets & Drive.";
+          statusBox.className = "status ok";
+          await clearDraft(formType);
+          form.reset();
+          form.querySelectorAll("img.preview-img").forEach(img => {
+            img.src = "";
+            img.style.display = "none";
+          });
+          if (formType === "allotment") calcAllotmentTotal();
+        } catch (err) {
+          statusBox.textContent = "Error: " + err.message;
+          statusBox.className = "status err";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = formType === "allotment" ? "Submit Allotment Form" : "Submit Submission Form";
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-clear]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const type = btn.dataset.clear;
+        await clearDraft(type);
+        forms[type].reset();
+        forms[type].querySelectorAll("img.preview-img").forEach(img => {
+          img.src = "";
+          img.style.display = "none";
+        });
+        if (type === "allotment") calcAllotmentTotal();
+      });
+    });
+
+    (async function init() {
+      const savedTab = localStorage.getItem("cybergo_active_tab");
+      if (savedTab && forms[savedTab]) switchTab(savedTab);
+      await restoreForm("allotment");
+      await restoreForm("submission");
+    })();
+  </script>
+</body>
+</html>
